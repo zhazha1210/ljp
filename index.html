@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>动线成面互动探究工具</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+      color: #1f2937;
+    }
+
+    header {
+      padding: 18px 28px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,.18);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      opacity: .92;
+    }
+
+    .badge {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 300px 1fr 300px;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,.92);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(31,41,55,.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: #1d4ed8;
+      border-left: 5px solid #f59e0b;
+      padding-left: 10px;
+    }
+
+    .panel h3 {
+      margin: 16px 0 8px;
+      font-size: 16px;
+      color: #7c3aed;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 10px 0 6px;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    select,
+    input[type="range"],
+    input[type="number"],
+    button {
+      width: 100%;
+    }
+
+    select,
+    input[type="number"] {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: white;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: #2563eb;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(37,99,235,.25);
+    }
+
+    button.secondary {
+      background: #64748b;
+    }
+
+    button.orange {
+      background: #f97316;
+    }
+
+    button.green {
+      background: #16a34a;
+    }
+
+    button.purple {
+      background: #7c3aed;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: white;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(31,41,55,.12);
+      min-height: 640px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 640px;
+      cursor: crosshair;
+      background: #f8fafc;
+    }
+
+    .float-tip {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      background: rgba(15,23,42,.78);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      pointer-events: none;
+      max-width: 360px;
+    }
+
+    .dimension {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(255,255,255,.92);
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 15px;
+      line-height: 1.7;
+      min-width: 190px;
+    }
+
+    .dimension b {
+      color: #dc2626;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-top: 10px;
+    }
+
+    .formula {
+      background: #fff7ed;
+      border-left: 4px solid #f97316;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .task-card {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 3px 9px;
+      margin: 2px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .switch-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .switch-line input {
+      width: auto;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      canvas {
+        height: 520px;
+      }
+
+      .canvas-wrap {
+        min-height: 520px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>动线成面互动探究工具</h1>
+      <p>拖动一条线段，让它按一定方向运动，观察线段扫过的平面图形</p>
+    </div>
+    <div class="badge">数学课堂版 · 几何变换演示</div>
+  </header>
+
+  <div class="app">
+    <!-- 左侧控制面板 -->
+    <section class="panel">
+      <h2>探究控制台</h2>
+
+      <label for="shapeType">选择扫出的图形</label>
+      <select id="shapeType">
+        <option value="rectangle">水平线段上下平移 → 长方形</option>
+        <option value="parallelogram">斜向平移线段 → 平行四边形</option>
+        <option value="triangle">线段一边固定，另一边张开 → 三角形</option>
+        <option value="trapezoid">线段一边固定，长度变化 → 梯形</option>
+        <option value="circle">半径绕端点旋转 → 圆</option>
+        <option value="sector">半径绕端点扫角 → 扇形</option>
+      </select>
+
+      <h3>动画与轨迹</h3>
+      <div class="button-row">
+        <button id="playBtn" class="green">开始扫描</button>
+        <button id="pauseBtn" class="secondary">暂停</button>
+      </div>
+      <button id="resetBtn" class="orange">重置动画</button>
+      <button id="clearBtn" class="purple">清除轨迹</button>
+
+      <label for="speedRange">动画速度：<span id="speedText">1.0</span></label>
+      <input id="speedRange" type="range" min="0.2" max="3" step="0.1" value="1" />
+
+      <label for="progressRange">扫描进度：<span id="progressText">0%</span></label>
+      <input id="progressRange" type="range" min="0" max="100" step="1" value="0" />
+
+      <div class="switch-line">
+        <input id="showGrid" type="checkbox" checked />
+        <span for="showGrid">显示方格网和坐标</span>
+      </div>
+      <div class="switch-line">
+        <input id="showTrace" type="checkbox" checked />
+        <span for="showTrace">显示运动轨迹</span>
+      </div>
+      <div class="switch-line">
+        <input id="showLabels" type="checkbox" checked />
+        <span for="showLabels">显示名称与数据</span>
+      </div>
+
+      <h3>参数调节</h3>
+
+      <label id="lengthLabel">线段长度：<span id="lengthText">8 格</span></label>
+      <input id="lengthRange" type="range" min="2" max="12" step="1" value="8" />
+
+      <label id="distanceLabel">运动距离：<span id="distanceText">5 格</span></label>
+      <input id="distanceRange" type="range" min="1" max="10" step="1" value="5" />
+
+      <label id="angleLabel">运动方向角：<span id="angleText">30°</span></label>
+      <input id="angleRange" type="range" min="-70" max="70" step="5" value="30" />
+
+      <label id="topLengthLabel">上底长度：<span id="topLengthText">4 格</span></label>
+      <input id="topLengthRange" type="range" min="1" max="12" step="1" value="4" />
+
+      <label id="sweepAngleLabel">扫过角度：<span id="sweepAngleText">120°</span></label>
+      <input id="sweepAngleRange" type="range" min="30" max="360" step="10" value="120" />
+
+      <div class="info-box">
+        <strong>操作提示：</strong><br />
+        1. 拖动蓝色端点可以改变线段位置或长度。<br />
+        2. 红色点表示固定点或旋转中心。<br />
+        3. 点击“开始扫描”，观察线段怎样扫出一个面。
+      </div>
+    </section>
+
+    <!-- 中间画布 -->
+    <section class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+      <div class="float-tip" id="tipBox">
+        <strong>核心发现：</strong><br />
+        一条线段沿着一定方向移动，它经过的区域会形成一个平面图形。
+      </div>
+      <div class="dimension" id="dataBox"></div>
+    </section>
+
+    <!-- 右侧教学支持 -->
+    <section class="panel">
+      <h2>教师教学助手</h2>
+
+      <h3>当前数学结论</h3>
+      <div class="formula" id="formulaBox"></div>
+
+      <h3>课堂提问</h3>
+      <div class="task-card" id="questionBox"></div>
+
+      <h3>建议教学流程</h3>
+      <div class="info-box">
+        ① 先让线段只移动一点点，观察它留下的“窄面”。<br />
+        ② 再完整扫描，说出起点、终点和扫过区域。<br />
+        ③ 比较平移、旋转两种运动方式形成的不同图形。<br />
+        ④ 改变长度、距离或角度，猜测面积怎样变化。<br />
+        ⑤ 用数方格或公式验证猜想。
+      </div>
+
+      <h3>概念标签</h3>
+      <div>
+        <span class="tag">点动成线</span>
+        <span class="tag">线动成面</span>
+        <span class="tag">平移</span>
+        <span class="tag">旋转</span>
+        <span class="tag">面积</span>
+        <span class="tag">几何直观</span>
+      </div>
+
+      <h3>快速切换活动</h3>
+      <button id="activity1" class="secondary">活动一：长方形怎么来的？</button>
+      <button id="activity2" class="secondary">活动二：三角形怎么来的？</button>
+      <button id="activity3" class="secondary">活动三：圆是哪条线扫出来的？</button>
+
+      <h3>板书记录</h3>
+      <div class="formula" id="boardNote">
+        运动的线叫做“动线”；<br />
+        动线扫过的区域形成“面”；<br />
+        运动方式不同，扫出的图形可能不同。
+      </div>
+
+      <p class="small">适合小学高段图形面积、初中几何变换与“点线面体”观念建构教学。</p>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const shapeType = document.getElementById("shapeType");
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const speedRange = document.getElementById("speedRange");
+    const progressRange = document.getElementById("progressRange");
+    const lengthRange = document.getElementById("lengthRange");
+    const distanceRange = document.getElementById("distanceRange");
+    const angleRange = document.getElementById("angleRange");
+    const topLengthRange = document.getElementById("topLengthRange");
+    const sweepAngleRange = document.getElementById("sweepAngleRange");
+
+    const speedText = document.getElementById("speedText");
+    const progressText = document.getElementById("progressText");
+    const lengthText = document.getElementById("lengthText");
+    const distanceText = document.getElementById("distanceText");
+    const angleText = document.getElementById("angleText");
+    const topLengthText = document.getElementById("topLengthText");
+    const sweepAngleText = document.getElementById("sweepAngleText");
+
+    const showGrid = document.getElementById("showGrid");
+    const showTrace = document.getElementById("showTrace");
+    const showLabels = document.getElementById("showLabels");
+
+    const tipBox = document.getElementById("tipBox");
+    const dataBox = document.getElementById("dataBox");
+    const formulaBox = document.getElementById("formulaBox");
+    const questionBox = document.getElementById("questionBox");
+
+    let grid = 40;
+    let progress = 0;
+    let playing = false;
+    let dragging = null;
+
+    // 基础点坐标，单位为“格”
+    let base = {
+      x: -6,
+      y: 5
+    };
+
+    let pivot = {
+      x: -2,
+      y: 4
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      grid = Math.max(28, Math.floor(Math.min(rect.width, rect.height) / 16));
+      draw();
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    function origin() {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: rect.width / 2,
+        y: rect.height / 2
+      };
+    }
+
+    function gridToScreen(p) {
+      const o = origin();
+      return {
+        x: o.x + p.x * grid,
+        y: o.y - p.y * grid
+      };
+    }
+
+    function screenToGrid(p) {
+      const o = origin();
+      return {
+        x: (p.x - o.x) / grid,
+        y: (o.y - p.y) / grid
+      };
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function distance(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function lerp(a, b, t) {
+      return {
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t
+      };
+    }
+
+    function polar(cx, cy, r, angleDeg) {
+      const a = angleDeg * Math.PI / 180;
+      return {
+        x: cx + r * Math.cos(a),
+        y: cy + r * Math.sin(a)
+      };
+    }
+
+    function getParams() {
+      return {
+        length: Number(lengthRange.value),
+        distance: Number(distanceRange.value),
+        angle: Number(angleRange.value),
+        topLength: Number(topLengthRange.value),
+        sweepAngle: Number(sweepAngleRange.value),
+        speed: Number(speedRange.value)
+      };
+    }
+
+    function updateTexts() {
+      const p = getParams();
+      speedText.textContent = p.speed.toFixed(1);
+      progressText.textContent = Math.round(progress * 100) + "%";
+      lengthText.textContent = p.length + " 格";
+      distanceText.textContent = p.distance + " 格";
+      angleText.textContent = p.angle + "°";
+      topLengthText.textContent = p.topLength + " 格";
+      sweepAngleText.textContent = p.sweepAngle + "°";
+      progressRange.value = Math.round(progress * 100);
+      updateControlVisibility();
+    }
+
+    function updateControlVisibility() {
+      const type = shapeType.value;
+
+      lengthRange.parentElement.style.display = "block";
+      distanceRange.parentElement.style.display = "none";
+      angleRange.parentElement.style.display = "none";
+      topLengthRange.parentElement.style.display = "none";
+      sweepAngleRange.parentElement.style.display = "none";
+
+      if (type === "rectangle") {
+        distanceRange.parentElement.style.display = "block";
+      } else if (type === "parallelogram") {
+        distanceRange.parentElement.style.display = "block";
+        angleRange.parentElement.style.display = "block";
+      } else if (type === "triangle") {
+        // 使用线段长度作为三角形高或展开范围
+      } else if (type === "trapezoid") {
+        distanceRange.parentElement.style.display = "block";
+        topLengthRange.parentElement.style.display = "block";
+      } else if (type === "circle" || type === "sector") {
+        sweepAngleRange.parentElement.style.display = type === "sector" ? "block" : "none";
+      }
+    }
+
+    function drawGrid() {
+      if (!showGrid.checked) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const o = origin();
+
+      ctx.save();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+
+      for (let x = o.x % grid; x < rect.width; x += grid) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, rect.height);
+        ctx.stroke();
+      }
+
+      for (let y = o.y % grid; y < rect.height; y += grid) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(rect.width, y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.moveTo(0, o.y);
+      ctx.lineTo(rect.width, o.y);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(o.x, 0);
+      ctx.lineTo(o.x, rect.height);
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px Microsoft YaHei";
+      ctx.fillText("x", rect.width - 18, o.y - 8);
+      ctx.fillText("y", o.x + 8, 16);
+      ctx.fillText("O", o.x + 6, o.y + 14);
+
+      ctx.restore();
+    }
+
+    function drawPoint(p, color = "#2563eb", radius = 7, label = "") {
+      const s = gridToScreen(p);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "white";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (label && showLabels.checked) {
+        ctx.fillStyle = color;
+        ctx.font = "bold 14px Microsoft YaHei";
+        ctx.fillText(label, s.x + 10, s.y - 10);
+      }
+      ctx.restore();
+    }
+
+    function drawLine(a, b, color = "#2563eb", width = 5, dash = []) {
+      const A = gridToScreen(a);
+      const B = gridToScreen(b);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y);
+      ctx.lineTo(B.x, B.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPolygon(points, fillColor = "rgba(251,191,36,.35)", strokeColor = "#f97316") {
+      if (points.length < 2) return;
+      ctx.save();
+      ctx.fillStyle = fillColor;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+
+      points.forEach((p, i) => {
+        const s = gridToScreen(p);
+        if (i === 0) ctx.moveTo(s.x, s.y);
+        else ctx.lineTo(s.x, s.y);
+      });
+
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCircleArc(c, r, start, end, fill = true) {
+      const C = gridToScreen(c);
+      ctx.save();
+
+      if (fill) {
+        ctx.fillStyle = "rgba(52,211,153,.28)";
+        ctx.beginPath();
+        ctx.moveTo(C.x, C.y);
+        ctx.arc(C.x, C.y, r * grid, -end * Math.PI / 180, -start * Math.PI / 180, false);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(C.x, C.y, r * grid, -end * Math.PI / 180, -start * Math.PI / 180, false);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function getCurrentGeometry() {
+      const type = shapeType.value;
+      const p = getParams();
+      const t = progress;
+
+      let areaPoints = [];
+      let movingLine = null;
+      let keyPoints = [];
+      let areaText = "";
+      let name = "";
+      let formula = "";
+      let question = "";
+      let tip = "";
+
+      if (type === "rectangle") {
+        name = "长方形";
+        const A = { x: base.x, y: base.y };
+        const B = { x: base.x + p.length, y: base.y };
+        const C = { x: B.x, y: B.y - p.distance * t };
+        const D = { x: A.x, y: A.y - p.distance * t };
+
+        areaPoints = [A, B, C, D];
+        movingLine = { a: D, b: C };
+        keyPoints = [
+          { p: A, color: "#2563eb", label: "A" },
+          { p: B, color: "#2563eb", label: "B" },
+          { p: C, color: "#dc2626", label: "B'" },
+          { p: D, color: "#dc2626", label: "A'" }
+        ];
+
+        areaText = `长 = ${p.length} 格，宽 = ${(p.distance * t).toFixed(1)} 格，面积 = ${(p.length * p.distance * t).toFixed(1)} 格²`;
+        formula = `长方形面积 = 长 × 宽<br>S = ${p.length} × ${p.distance} = ${p.length * p.distance}（格²）`;
+        question = `如果线段长度不变，运动距离扩大到原来的 2 倍，面积会怎样变化？`;
+        tip = `水平线段向下平移，扫过的区域是长方形。线段本身决定“长”，运动距离决定“宽”。`;
+      }
+
+      if (type === "parallelogram") {
+        name = "平行四边形";
+        const rad = p.angle * Math.PI / 180;
+        const dx = p.distance * Math.sin(rad);
+        const dy = p.distance * Math.cos(rad);
+
+        const A = { x: base.x, y: base.y };
+        const B = { x: base.x + p.length, y: base.y };
+        const D = { x: A.x + dx * t, y: A.y - dy * t };
+        const C = { x: B.x + dx * t, y: B.y - dy * t };
+
+        areaPoints = [A, B, C, D];
+        movingLine = { a: D, b: C };
+        keyPoints = [
+          { p: A, color: "#2563eb", label: "A" },
+          { p: B, color: "#2563eb", label: "B" },
+          { p: C, color: "#dc2626", label: "B'" },
+          { p: D, color: "#dc2626", label: "A'" }
+        ];
+
+        const height = p.distance * Math.cos(rad);
+        areaText = `底 = ${p.length} 格，高 ≈ ${(height * t).toFixed(1)} 格，面积 ≈ ${(p.length * height * t).toFixed(1)} 格²`;
+        formula = `平行四边形面积 = 底 × 高<br>S = ${p.length} × ${height.toFixed(1)} ≈ ${(p.length * height).toFixed(1)}（格²）`;
+        question = `斜着移动后图形为什么不是长方形？它的“高”应该从哪里量？`;
+        tip = `线段斜向平移，对应点的连线互相平行，扫出的是平行四边形。`;
+      }
+
+      if (type === "triangle") {
+        name = "三角形";
+        const A = { x: base.x, y: base.y };
+        const B = { x: base.x + p.length, y: base.y };
+        const C = {
+          x: A.x + (p.length / 2) * t,
+          y: A.y - p.length * 0.75 * t
+        };
+
+        areaPoints = t > 0.02 ? [A, B, C] : [];
+        movingLine = { a: A, b: B };
+        keyPoints = [
+          { p: A, color: "#dc2626", label: "固定端 A" },
+          { p: B, color: "#2563eb", label: "活动端 B" },
+          { p: C, color: "#f97316", label: "顶点 C" }
+        ];
+
+        drawLine(A, C, "rgba(249,115,22,.25)", 2, [6, 6]);
+        drawLine(B, C, "rgba(249,115,22,.25)", 2, [6, 6]);
+
+        areaText = `想象一条可缩短的动线，从底边逐步扫到顶点，形成三角形。`;
+        formula = `三角形面积 = 底 × 高 ÷ 2<br>三角形也可以看成“一层层等比例缩短的线段”叠成的面。`;
+        question = `为什么三角形面积要“除以 2”？用数方格或拼平行四边形的方法验证。`;
+        tip = `三角形可看作底边线段一边保持水平，一边逐渐缩短到一个点所扫出的区域。`;
+      }
+
+      if (type === "trapezoid") {
+        name = "梯形";
+        const A = { x: base.x, y: base.y };
+        const B = { x: base.x + p.length, y: base.y };
+
+        const targetBottomLeftX = base.x + (p.length - p.topLength) / 2;
+        const D = {
+          x: A.x + (targetBottomLeftX - A.x) * t,
+          y: A.y - p.distance * t
+        };
+        const C = {
+          x: D.x + p.topLength * t + p.length * (1 - t),
+          y: B.y - p.distance * t
+        };
+
+        areaPoints = t > 0.02 ? [A, B, C, D] : [A, B];
+        movingLine = { a: D, b: C };
+        keyPoints = [
+          { p: A, color: "#2563eb", label: "A" },
+          { p: B, color: "#2563eb", label: "B" },
+          { p: C, color: "#dc2626", label: "B'" },
+          { p: D, color: "#dc2626", label: "A'" }
+        ];
+
+        areaText = `下底 = ${p.length} 格，上底 = ${(p.length + (p.topLength - p.length) * t).toFixed(1)} 格，高 = ${(p.distance * t).toFixed(1)} 格`;
+        formula = `梯形面积 =（上底 + 下底）× 高 ÷ 2<br>S =（${p.topLength} + ${p.length}）× ${p.distance} ÷ 2 = ${(p.topLength + p.length) * p.distance / 2}（格²）`;
+        question = `梯形运动过程中，线段长度发生了什么变化？如果上底变成 0，会得到什么图形？`;
+        tip = `一条长度逐渐变化的线段平行移动，可以扫出梯形；若最后缩成一点，就变成三角形。`;
+      }
+
+      if (type === "circle" || type === "sector") {
+        const angle = type === "circle" ? 360 : p.sweepAngle;
+        name = type === "circle" ? "圆" : "扇形";
+        const endAngle = angle * t;
+        const r = p.length;
+
+        const start = {
+          x: pivot.x + r,
+          y: pivot.y
+        };
+        const end = polar(pivot.x, pivot.y, r, endAngle);
+
+        movingLine = { a: pivot, b: end };
+        keyPoints = [
+          { p: pivot, color: "#dc2626", label: "旋转中心 O" },
+          { p: start, color: "#2563eb", label: "起点" },
+          { p: end, color: "#f97316", label: "动线端点" }
+        ];
+
+        drawCircleArc(pivot, r, 0, endAngle, true);
+        drawLine(pivot, start, "rgba(37,99,235,.45)", 3, [7, 7]);
+
+        if (type === "circle") {
+          areaText = `半径 = ${r} 格，扫过角度 = ${endAngle.toFixed(0)}°，面积 = ${(Math.PI * r * r * clamp(t, 0, 1)).toFixed(1)} 格²`;
+          formula = `圆面积 = π × 半径²<br>S = π × ${r}² = ${(Math.PI * r * r).toFixed(2)}（格²）`;
+          question = `为什么一条半径旋转一周能扫出整个圆面？圆的边界是谁的运动轨迹？`;
+          tip = `一条半径绕固定端点旋转一周，半径扫过的区域是圆，外端点的轨迹是圆周。`;
+        } else {
+          areaText = `半径 = ${r} 格，圆心角 = ${endAngle.toFixed(0)}°，面积 = ${(angle / 360 * Math.PI * r * r * t).toFixed(1)} 格²`;
+          formula = `扇形面积 = 圆心角 ÷ 360° × 圆面积<br>S = ${angle} ÷ 360 × π × ${r}² ≈ ${(angle / 360 * Math.PI * r * r).toFixed(2)}（格²）`;
+          question = `改变扫过角度，扇形面积怎样变化？它占整个圆的几分之几？`;
+          tip = `一条半径绕端点旋转一定角度，扫出的区域是扇形。`;
+        }
+      }
+
+      return {
+        name,
+        areaPoints,
+        movingLine,
+        keyPoints,
+        areaText,
+        formula,
+        question,
+        tip
+      };
+    }
+
+    function drawTraceLayers() {
+      if (!showTrace.checked) return;
+
+      const realProgress = progress;
+      const layers = 16;
+
+      for (let i = 1; i <= layers; i++) {
+        progress = i / layers * realProgress;
+        const g = getCurrentGeometry();
+
+        if (g.areaPoints.length >= 3) {
+          const alpha = 0.06 + i / layers * 0.12;
+          if (shapeType.value === "circle" || shapeType.value === "sector") {
+            // 圆和扇形的轨迹已在几何函数中处理
+          } else {
+            drawPolygon(g.areaPoints, `rgba(251,191,36,${alpha})`, "rgba(249,115,22,.18)");
+          }
+        }
+
+        if (g.movingLine) {
+          drawLine(g.movingLine.a, g.movingLine.b, `rgba(37,99,235,${0.08 + i / layers * 0.18})`, 2);
+        }
+      }
+
+      progress = realProgress;
+    }
+
+    function drawName(name) {
+      if (!showLabels.checked) return;
+      const rect = canvas.getBoundingClientRect();
+      ctx.save();
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 26px Microsoft YaHei";
+      ctx.fillText("动线扫出了：" + name, 22, rect.height - 24);
+      ctx.restore();
+    }
+
+    function draw() {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      drawGrid();
+      drawTraceLayers();
+
+      const g = getCurrentGeometry();
+
+      if (g.areaPoints.length >= 3 && shapeType.value !== "circle" && shapeType.value !== "sector") {
+        drawPolygon(g.areaPoints);
+      }
+
+      if (shapeType.value === "triangle") {
+        // 三角形在函数内部辅助绘制，这里主面补充
+        if (g.areaPoints.length === 3) drawPolygon(g.areaPoints, "rgba(251,191,36,.38)", "#f97316");
+      }
+
+      if (g.movingLine) {
+        drawLine(g.movingLine.a, g.movingLine.b, "#2563eb", 6);
+      }
+
+      g.keyPoints.forEach(item => {
+        drawPoint(item.p, item.color, 7, item.label);
+      });
+
+      drawName(g.name);
+
+      tipBox.innerHTML = `<strong>核心发现：</strong><br>${g.tip}`;
+      dataBox.innerHTML = `<strong>实时数据</strong><br>${g.areaText}<br><b>进度：${Math.round(progress * 100)}%</b>`;
+      formulaBox.innerHTML = g.formula;
+      questionBox.innerHTML = g.question;
+
+      updateTexts();
+    }
+
+    function animate() {
+      if (!playing) return;
+
+      const p = getParams();
+      progress += 0.008 * p.speed;
+
+      if (progress >= 1) {
+        progress = 1;
+        playing = false;
+        playBtn.textContent = "重新播放";
+      }
+
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    function getMouseGrid(e) {
+      const rect = canvas.getBoundingClientRect();
+      return screenToGrid({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      });
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      const mouse = getMouseGrid(e);
+      const g = getCurrentGeometry();
+      let nearest = null;
+      let minD = 0.45;
+
+      g.keyPoints.forEach((item, index) => {
+        const d = distance(mouse, item.p);
+        if (d < minD) {
+          minD = d;
+          nearest = {
+            index,
+            point: item
+          };
+        }
+      });
+
+      if (nearest) {
+        dragging = nearest;
+        canvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      const mouse = getMouseGrid(e);
+
+      if (dragging) {
+        mouse.x = Math.round(mouse.x * 2) / 2;
+        mouse.y = Math.round(mouse.y * 2) / 2;
+
+        const type = shapeType.value;
+        const label = dragging.point.label;
+
+        if (type === "circle" || type === "sector") {
+          if (label.includes("O")) {
+            pivot = mouse;
+          } else {
+            const r = clamp(distance(pivot, mouse), 2, 12);
+            lengthRange.value = Math.round(r);
+          }
+        } else {
+          if (label === "A" || label === "固定端 A") {
+            base = mouse;
+          } else if (label === "B" || label === "活动端 B") {
+            const newLength = clamp(Math.round(mouse.x - base.x), 2, 12);
+            lengthRange.value = newLength;
+          } else if (label === "顶点 C") {
+            distanceRange.value = clamp(Math.round(base.y - mouse.y), 1, 10);
+          }
+        }
+
+        draw();
+      } else {
+        const g = getCurrentGeometry();
+        let hover = false;
+        for (let item of g.keyPoints) {
+          if (distance(mouse, item.p) < 0.45) hover = true;
+        }
+        canvas.style.cursor = hover ? "grab" : "crosshair";
+      }
+    });
+
+    canvas.addEventListener("pointerup", () => {
+      dragging = null;
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (progress >= 1) progress = 0;
+      playing = true;
+      playBtn.textContent = "扫描中";
+      animate();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      playing = false;
+      playBtn.textContent = "继续扫描";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      playing = false;
+      progress = 0;
+      playBtn.textContent = "开始扫描";
+      draw();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      showTrace.checked = false;
+      draw();
+      setTimeout(() => {
+        showTrace.checked = true;
+      }, 300);
+    });
+
+    progressRange.addEventListener("input", () => {
+      playing = false;
+      progress = Number(progressRange.value) / 100;
+      playBtn.textContent = progress >= 1 ? "重新播放" : "继续扫描";
+      draw();
+    });
+
+    [
+      speedRange,
+      lengthRange,
+      distanceRange,
+      angleRange,
+      topLengthRange,
+      sweepAngleRange,
+      showGrid,
+      showTrace,
+      showLabels
+    ].forEach(el => {
+      el.addEventListener("input", draw);
+      el.addEventListener("change", draw);
+    });
+
+    shapeType.addEventListener("change", () => {
+      progress = 0;
+      playing = false;
+      playBtn.textContent = "开始扫描";
+
+      const type = shapeType.value;
+      if (type === "circle" || type === "sector") {
+        pivot = { x: -3, y: 0 };
+      } else {
+        base = { x: -6, y: 5 };
+      }
+
+      draw();
+    });
+
+    document.getElementById("activity1").addEventListener("click", () => {
+      shapeType.value = "rectangle";
+      lengthRange.value = 8;
+      distanceRange.value = 5;
+      progress = 0;
+      playing = false;
+      playBtn.textContent = "开始扫描";
+      draw();
+    });
+
+    document.getElementById("activity2").addEventListener("click", () => {
+      shapeType.value = "triangle";
+      lengthRange.value = 8;
+      distanceRange.value = 6;
+      progress = 1;
+      playing = false;
+      playBtn.textContent = "重新播放";
+      draw();
+    });
+
+    document.getElementById("activity3").addEventListener("click", () => {
+      shapeType.value = "circle";
+      lengthRange.value = 5;
+      progress = 0;
+      pivot = { x: -2, y: 0 };
+      playing = false;
+      playBtn.textContent = "开始扫描";
+      draw();
+    });
+
+    resizeCanvas();
+  </script>
+</body>
+</html>
